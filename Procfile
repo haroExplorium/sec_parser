@@ -1,1 +1,1 @@
-web: gunicorn sec_parser.py:app
+web: gunicorn sec_parser:app
