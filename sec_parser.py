@@ -11,6 +11,7 @@ from flask import Flask
 from flask import request
 import os
 import re
+import openai
 
 
 def get_latest_10k_obj(ticker):
@@ -69,6 +70,22 @@ def save_tenk_data(tenk_obj, output_dir, ticker):
     return errors
 #get_latest_10k_obj("JPM")
 
+def summerize (prompt):
+    # Retrieve the API key from the environment variable
+    api_key = os.getenv('API_KEY')  # or 'OPENAI_API_KEY' depending on what you named the var
+
+    # Set the API key for the OpenAI library
+    openai.api_key = api_key
+    print("summerize")
+    # Example of using the API
+    response = openai.Completion.create(
+        model="gpt-4-128k",
+        prompt="Summerize:  " + prompt,
+        max_tokens=300
+    )
+
+    return (response.choices[0].text)
+
 
 app = Flask(__name__)
 
@@ -91,7 +108,7 @@ def show_section(ticker, section):
 def business():
     query = request.args.get('ticker', '')
     if query: 
-        return retrive_tenk_section_data(query, ["business"])
+        return summerize(retrive_tenk_section_data(query, ["business"]))
     return "no ticker"
     # return 'Hello, World!'
 
