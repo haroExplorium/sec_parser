@@ -1,8 +1,10 @@
-
-from sec_downloader import Downloader
 #from sec_downloader import set_identity
+
 from edgar import *
-from edgar import Company
+
+# Tell the SEC who you are
+set_identity("Michael Mccallum mike.mccalum@indigo.com")
+#filings = get_filings()
 
 from flask import Flask
 import os
@@ -10,8 +12,7 @@ import re
 
 
 def get_latest_10k_obj(ticker):
-    #from edgar import Company
-    c = Company("AAPL", "0000320193")
+    c = Company("AAPL")
     filing = c.latest("10-K")
     tenk = filing.obj()
     return tenk
@@ -78,3 +79,4 @@ def hello():
 
 if __name__ == '__main__':
     app.run()
+    #print(retrive_tenk_section_data("AAPL", ["business"]))
