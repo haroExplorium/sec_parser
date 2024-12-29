@@ -80,7 +80,7 @@ def hello():
 def show_section(ticker, section):
     print(ticker)
     print(section)
-    return retrive_tenk_section_data(ticker, [section])
+    return retrive_tenk_section_data(ticker, [section]).data.to_dict()
 
 @app.route('/business')
 def business():
