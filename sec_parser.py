@@ -11,7 +11,7 @@ import re
 
 def get_latest_10k_obj(ticker):
     #from edgar import Company
-    c = Company("AAPL")
+    c = Company("AAPL", "0000320193")
     filing = c.latest("10-K")
     tenk = filing.obj()
     return tenk
