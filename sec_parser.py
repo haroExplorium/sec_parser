@@ -4,7 +4,8 @@ from edgar import *
 
 # Tell the SEC who you are
 set_identity("Michael Mccallum mike.mccalum@indigo.com")
-#filings = get_filings()
+from edgar.xbrl.xbrldata import Statement
+
 
 from flask import Flask
 from flask import request
@@ -80,7 +81,11 @@ def hello():
 def show_section(ticker, section):
     print(ticker)
     print(section)
-    return retrive_tenk_section_data(ticker, [section]).data.to_dict()
+    section = retrive_tenk_section_data(ticker, [section])
+    if isinstance(section, Statement):
+        return section.data.to_dict()
+    else:
+        return section
 
 @app.route('/business')
 def business():
