@@ -7,12 +7,13 @@ set_identity("Michael Mccallum mike.mccalum@indigo.com")
 #filings = get_filings()
 
 from flask import Flask
+from flask import request
 import os
 import re
 
 
 def get_latest_10k_obj(ticker):
-    c = Company("AAPL")
+    c = Company(ticker)
     filing = c.latest("10-K")
     tenk = filing.obj()
     return tenk
@@ -74,7 +75,14 @@ app = Flask(__name__)
 
 @app.route('/')
 def hello():
-    return retrive_tenk_section_data("AAPL", ["business"])
+    "hello"
+
+@app.route('/business')
+def business():
+    query = request.args.get('ticker', '')
+    if query: 
+        return retrive_tenk_section_data(query, ["business"])
+    return "no ticker"
     # return 'Hello, World!'
 
 if __name__ == '__main__':
