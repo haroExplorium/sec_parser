@@ -78,7 +78,9 @@ def hello():
 
 @app.route('/<ticker>/<section>')
 def show_section(ticker, section):
-    return retrive_tenk_section_data({ticker}, [section])
+    print(ticker)
+    print(section)
+    return retrive_tenk_section_data(ticker, [section])
 
 @app.route('/business')
 def business():
