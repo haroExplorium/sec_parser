@@ -78,13 +78,17 @@ def summerize (prompt):
     openai.api_key = api_key
     print("summerize")
     # Example of using the API
-    response = openai.Completion.create(
-        model="gpt-4-128k",
-        prompt="Summerize:  " + prompt,
-        max_tokens=300
+
+    response = openai.ChatCompletion.create(
+        model="gpt-4-128k",  # Use the appropriate model
+        messages=[
+            {"role": "system", "content": "You are a helpful assistant."},
+            {"role": "user", "content": "Summerize:  " + prompt}
+        ],
+        max_tokens=500
     )
 
-    return (response.choices[0].text)
+    return (response['choices'][0]['message']['content'])
 
 
 app = Flask(__name__)
