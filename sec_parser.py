@@ -4,7 +4,7 @@ from edgar import *
 dl = Downloader("MyCompanyName", "email@example.com")
 all_tickers = list(dl._ticker_to_cik_mapping.keys())
 # Tell the SEC who you are
-set_identity("Michael Mccallum mike.mccalum@indigo.com")
+#set_identity("Michael Mccallum mike.mccalum@indigo.com")
 
 #print(all_tickers)
 
