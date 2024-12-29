@@ -75,7 +75,7 @@ app = Flask(__name__)
 
 @app.route('/')
 def hello():
-    "hello"
+    return "hello"
 
 @app.route('/business')
 def business():
