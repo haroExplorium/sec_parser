@@ -69,13 +69,16 @@ def save_tenk_data(tenk_obj, output_dir, ticker):
 #get_latest_10k_obj("JPM")
 
 
-
-
 app = Flask(__name__)
 
 @app.route('/')
 def hello():
     return "hello"
+
+
+@app.route('/<ticker>/<section>')
+def show_section(ticker, section):
+    return retrive_tenk_section_data({ticker}, [section])
 
 @app.route('/business')
 def business():
