@@ -2,12 +2,14 @@
 from sec_downloader import Downloader
 #from sec_downloader import set_identity
 from edgar import *
+
 from flask import Flask
 import os
 import re
 
 
 def get_latest_10k_obj(ticker):
+    from edgar import Company
     c = Company(ticker)
     filing = c.latest("10-K")
     tenk = filing.obj()
