@@ -1,11 +1,77 @@
 
-
+from sec_downloader import Downloader
+#from sec_downloader import set_identity
+from edgar import *
 from flask import Flask
+import os
+import re
+
+
+def get_latest_10k_obj(ticker):
+    c = Company(ticker)
+    filing = c.latest("10-K")
+    tenk = filing.obj()
+    return tenk
+
+def retrive_tenk_section_data(ticker, attributes):
+    tenk_obj=get_latest_10k_obj(ticker)
+    if tenk_obj:
+        # Process each attribute
+        for attr in attributes:
+            # Get attribute content
+            content = getattr(tenk_obj, attr)
+            if content:
+               return content
+    return "error"
+
+def save_tenk_data(tenk_obj, output_dir, ticker):
+    """
+    Save the content of tenk object's attributes to separate files.
+    
+    Args:
+        tenk_obj: The tenk object containing business, risk_factors, and management_discussion attributes
+        output_dir: Directory path where files should be saved
+    """
+    errors = []
+    # Create output directory if it doesn't exist
+    os.makedirs(output_dir, exist_ok=True)
+    
+    # Get company name and sanitize it for filename use
+    company = tenk_obj.company
+    # Remove special characters and spaces, convert to lowercase
+    safe_company = re.sub(r'[^\w\s-]', '', company)
+    safe_company = re.sub(r'[\s]+', '_', safe_company).lower()
+    
+    # Attributes to process
+    attributes = ['business', 'risk_factors', 'management_discussion']
+    
+    # Process each attribute
+    for attr in attributes:
+        # Get attribute content
+        content = getattr(tenk_obj, attr)
+        if content:
+            # Create filename: company_attributename.txt
+            filename = f"{ticker}_{attr}.txt"
+            file_path = os.path.join(output_dir, filename)
+            
+            # Write content to file
+            with open(file_path, 'w', encoding='utf-8') as f:
+                f.write(content)
+        else:
+            errors.append(attr + " in " + company + " is empty")
+                
+    return errors
+#get_latest_10k_obj("JPM")
+
+
+
+
 app = Flask(__name__)
 
 @app.route('/')
 def hello():
-    return 'Hello, World!'
+    return retrive_tenk_section_data("AAPL", ["business"])
+    # return 'Hello, World!'
 
 if __name__ == '__main__':
     app.run()
