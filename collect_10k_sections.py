@@ -59,8 +59,9 @@ def save_tenk_data(tenk_obj, output_dir, ticker):
 import os
 
 # Define paths for checkpoints and errors
+print("starting script.........................................")
 processed_tickers_file = "/tmp/processed_tickers.txt"
-error_log_file = "/tmp/omer.har/Downloads/errors.log"
+error_log_file = "/tmp/errors.log"
 
 # Load processed tickers from file if it exists
 if os.path.exists(processed_tickers_file):
@@ -72,7 +73,7 @@ else:
 
 errors = []
 
-for ticker in all_tickers:
+for ticker in all_tickers[4:7]:
     if ticker in processed_tickers:
         continue  # Skip already processed tickers
 
