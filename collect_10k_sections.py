@@ -58,48 +58,50 @@ def save_tenk_data(tenk_obj, output_dir, ticker):
 
 import os
 
-# Define paths for checkpoints and errors
-print("starting script.........................................")
-processed_tickers_file = "/tmp/processed_tickers.txt"
-error_log_file = "/tmp/errors.log"
 
-# Load processed tickers from file if it exists
-if os.path.exists(processed_tickers_file):
-    with open(processed_tickers_file, "r") as f:
-        processed_tickers = set(f.read().splitlines())
-        print(len(processed_tickers))
-else:
-    processed_tickers = set()
+if __name__ == "__main__":
+    # Define paths for checkpoints and errors
+    print("starting script.........................................")
+    processed_tickers_file = "/tmp/processed_tickers.txt"
+    error_log_file = "/tmp/errors.log"
 
-errors = []
+    # Load processed tickers from file if it exists
+    if os.path.exists(processed_tickers_file):
+        with open(processed_tickers_file, "r") as f:
+            processed_tickers = set(f.read().splitlines())
+            print(len(processed_tickers))
+    else:
+        processed_tickers = set()
 
-for ticker in all_tickers[4:7]:
-    if ticker in processed_tickers:
-        continue  # Skip already processed tickers
+    errors = []
 
-    print(ticker)
+    for ticker in all_tickers[4:7]:
+        if ticker in processed_tickers:
+            continue  # Skip already processed tickers
 
-    try:
-        tenk = get_latest_10k_obj(ticker)
-        if tenk:
-            error = save_tenk_data(tenk, "/tmp/", ticker)
-            if error:
-                errors.append(error)
+        print(ticker)
+
+        try:
+            tenk = get_latest_10k_obj(ticker)
+            if tenk:
+                error = save_tenk_data(tenk, "/tmp/", ticker)
+                if error:
+                    errors.append(error)
+                    with open(error_log_file, "a") as f:
+                        f.write(f"Error for ticker {ticker}: {error}\n")
+                print(tenk)
+            else:
+                error_msg = f"10K is none for ticker {ticker}"
+                errors.append(error_msg)
                 with open(error_log_file, "a") as f:
-                    f.write(f"Error for ticker {ticker}: {error}\n")
-            print(tenk)
-        else:
-            error_msg = f"10K is none for ticker {ticker}"
+                    f.write(error_msg + "\n")
+        except Exception as e:
+            error_msg = f"Exception for ticker {ticker}: {str(e)}"
             errors.append(error_msg)
             with open(error_log_file, "a") as f:
                 f.write(error_msg + "\n")
-    except Exception as e:
-        error_msg = f"Exception for ticker {ticker}: {str(e)}"
-        errors.append(error_msg)
-        with open(error_log_file, "a") as f:
-            f.write(error_msg + "\n")
 
-    # Mark ticker as processed
-    processed_tickers.add(ticker)
-    with open(processed_tickers_file, "a") as f:
-        f.write(ticker + "\n")
+        # Mark ticker as processed
+        processed_tickers.add(ticker)
+        with open(processed_tickers_file, "a") as f:
+            f.write(ticker + "\n")
