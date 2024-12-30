@@ -76,7 +76,7 @@ def summerize (prompt):
     # Example of using the API
 
     client = OpenAI(
-        api_key="REDACTED_API_KEY" #os.environ.get("API_KEY"),  # This is the default and can be omitted
+        api_key=os.environ.get("API_KEY"),  # This is the default and can be omitted
     )
 
     chat_completion = client.chat.completions.create(
@@ -106,7 +106,12 @@ def show_section(ticker, section):
     if isinstance(section, Statement):
         return section.data.to_dict()
     else:
-        return section
+        summery = request.args.get('summery', '')
+        print("this is summery: " + summery)
+        if summery and summery == "True":
+            return summerize(section)
+        else:
+            return section
 
 @app.route('/business')
 def business():
@@ -117,6 +122,6 @@ def business():
     # return 'Hello, World!'
 
 if __name__ == '__main__':
-    print(summerize("keep it short"))
-    #app.run()
+    #print(summerize("keep it short"))
+    app.run()
     #print(retrive_tenk_section_data("AAPL", ["business"]))
