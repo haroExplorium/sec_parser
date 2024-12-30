@@ -11,7 +11,7 @@ from flask import Flask
 from flask import request
 import os
 import re
-import openai
+from openai import OpenAI
 
 
 def get_latest_10k_obj(ticker):
@@ -72,23 +72,23 @@ def save_tenk_data(tenk_obj, output_dir, ticker):
 
 def summerize (prompt):
     # Retrieve the API key from the environment variable
-    api_key = os.getenv('API_KEY')  # or 'OPENAI_API_KEY' depending on what you named the var
-
-    # Set the API key for the OpenAI library
-    openai.api_key = api_key
     print("summerize")
     # Example of using the API
 
-    response = openai.ChatCompletion.create(
-        model="gpt-4-128k",  # Use the appropriate model
-        messages=[
-            {"role": "system", "content": "You are a helpful assistant."},
-            {"role": "user", "content": "Summerize:  " + prompt}
-        ],
-        max_tokens=500
+    client = OpenAI(
+        api_key="REDACTED_API_KEY" #os.environ.get("API_KEY"),  # This is the default and can be omitted
     )
 
-    return (response['choices'][0]['message']['content'])
+    chat_completion = client.chat.completions.create(
+        messages=[
+            {
+                "role": "user",
+                "content": "Summerize:    " + prompt,
+            }
+        ],
+        model="gpt-4o",
+    )
+    return chat_completion.choices[0].message.content
 
 
 app = Flask(__name__)
@@ -117,5 +117,6 @@ def business():
     # return 'Hello, World!'
 
 if __name__ == '__main__':
-    app.run()
+    print(summerize("keep it short"))
+    #app.run()
     #print(retrive_tenk_section_data("AAPL", ["business"]))
